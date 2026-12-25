@@ -4,632 +4,337 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14252b">
-<title>Mini-Hyrox PT day planner</title>
+<title>Squadron Mini-Hyrox</title>
 <!--
-  RESCUE SQUADRON MINI-HYROX PLANNER
-  One file, no build step, no external requests. Open it locally or serve it with GitHub Pages
-  (repo Settings > Pages > Deploy from a branch > main, / root).
-  Tick marks, settings and team names are saved in this browser only (localStorage).
+  SQUADRON MINI-HYROX: run a lap together, work a station for 5 minutes, five times.
+  One file, no build step, no external requests. Scores, names, ticks and settings are saved
+  in this browser only (localStorage).
 
   STAGING THE 2 SKIERGS AND 3 ROWERGS WITHOUT TRIP HAZARDS
-  1. Every erg sits INSIDE the run loop, on the gym side of the turf. Nothing goes on the
-     concrete walkway: runners own it for the whole race. Finish hauling before warm-up,
-     because the haul route from the gym crosses the loop.
-  2. RowErgs: allow about 9 x 4 ft each. Park all three parallel, handles toward the gym,
-     with a 3 ft walkway between them. Teammates wait behind the seat end, never beside the rail.
-  3. SkiErgs: use the floor stands (about 2 x 4 ft and 7 ft tall). They roll on casters and can tip, so
-     pick the flattest ground, put a rubber mat or plywood under each on soft turf, weigh the
-     base down if it is windy, and leave 4 ft clear in front of each for the hinge.
-  4. No extension cords. The PM5 monitor runs on D cells and flywheel power.
-     Fit fresh batteries the day before.
-  5. Chalk or tape a box around each bay. Bags, balls, bells and bottles stay out of the boxes.
-  6. Concept2 advises keeping ergs away from moisture and extreme temperatures. Bring them back
-     inside straight after the race, and have a rain plan (run the ergs just inside the gym door).
+  1. Keep every erg on the turf, at the gym end of its column. Nothing goes on the concrete:
+     all 50 people run there. Finish hauling gear before the warm-up.
+  2. RowErgs: allow about 9 x 4 ft each, side by side, with a 3 ft walkway between them.
+     Teammates wait behind the seat end. The third rower is a spare.
+  3. SkiErgs: use the floor stands (about 2 x 4 ft, 7 ft tall). They roll on casters and can tip,
+     so pick flat ground, put a mat or plywood under each on soft turf, and leave 4 ft in front.
+  4. No extension cords. The monitors run on D cells and flywheel power.
+  5. Tape a box round each erg. Bags, balls, bells and bottles stay out of it.
+  6. Concept2 advises keeping ergs away from moisture and extreme temperatures. Take them back
+     inside straight after, and run them just inside the gym door if it rains.
 
-  WHERE TO EDIT
-  Station targets, standards and planned minutes: STATIONS.  Default gear and timing: DEFAULTS.
-  Setup tasks: CHECKLIST.  Run of show: runOfShow().
+  WHERE TO EDIT: STATIONS (moves and points), DEFAULTS (gear and timing), CHECKLIST, BRIEF.
 -->
 <style>
-:root{
-  --night:#14252b; --deck:#1d333b; --deck2:#28434c; --line:#44626b;
-  --text:#edf3ee; --mute:#a9bfc0;
-  --w1:#ff8a3d; --w2:#ff7fb0; --w3:#a6e07a;   /* signal-panel orange, signal-panel cerise, sea dye */
-  --machine:#6fc3f2; --floor:#c9bd8b; --warn:#ffd84a; --ok:#a6e07a;
-  --head:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
+:root{--night:#14252b;--deck:#1d333b;--deck2:#28434c;--line:#44626b;--text:#edf3ee;--mute:#a9bfc0;
+--a:#ff8a3d;--b:#ff7fb0;--warn:#ffd84a;--ok:#a6e07a;--ink:#14252b;
+--head:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:dark}
-body{margin:0;background:var(--night);color:var(--text);font:16px/1.5 var(--body);padding-bottom:150px}
-body.nodock{padding-bottom:40px}
-h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;font-weight:700}
-h1{font-size:1.5rem} h2{font-size:1.35rem;margin-bottom:.6rem} h3{font-size:1.08rem}
-p{margin:0 0 .7rem;max-width:70ch}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;background:var(--deck2);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:.4rem .9rem}
+body{margin:0;background:var(--night);color:var(--text);font:17px/1.5 var(--body);padding-bottom:60px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:1.45rem} h2{font-size:1.5rem;margin:36px 0 10px} h3{font-size:1.2rem}
+p{margin:0 0 .7rem;max-width:65ch}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--deck2);border:1px solid var(--line);border-radius:4px;min-height:48px;padding:.4rem 1rem}
 button:hover{border-color:var(--text)}
-button.primary{background:var(--w1);border-color:var(--w1);color:#1d1206;font-weight:700}
-button[aria-pressed=true]{background:var(--text);color:var(--night);border-color:var(--text)}
-[data-ov]{display:inline-flex;align-items:center;gap:8px}
-[data-ov]::before{content:"";width:14px;height:14px;border:2px solid var(--mute);border-radius:2px;flex:none}
-[data-ov][aria-pressed=true]{background:var(--deck2);color:var(--text);border-color:var(--mute)}
-[data-ov][aria-pressed=true]::before{background:var(--w1);border-color:var(--w1)}
-button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--a);border-color:var(--a);color:var(--ink);font-weight:700}
 :focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-input[type=range]{accent-color:var(--w1);width:100%;height:32px;margin:0}
-input[type=checkbox]{accent-color:var(--w1);width:24px;height:24px;flex:none;margin:0}
-input[type=text],input[type=time],input[type=number],select{background:var(--night);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:.3rem .6rem;width:100%}
+input[type=range]{accent-color:var(--a);width:100%;height:36px;margin:0;display:block}
+input[type=checkbox]{accent-color:var(--a);width:24px;height:24px;flex:none;margin:0}
+input[type=text],input[type=time],input[type=number]{background:var(--night);border:1px solid var(--line);border-radius:4px;min-height:48px;padding:.3rem .6rem;width:100%;min-width:0}
 .mute{color:var(--mute)} .num{font-variant-numeric:tabular-nums}
-.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
-header.wrap{padding-top:16px}
-.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
-.status{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;background:none;border:0;padding:0;text-align:left}
-.status::before{content:"";width:14px;height:14px;background:var(--ok);flex:none;border-radius:50%}
-.status.bad{color:var(--warn)} .status.bad::before{background:var(--warn);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
-nav{position:sticky;top:0;z-index:20;background:var(--night);border-bottom:1px solid var(--line);margin-top:8px}
-nav .wrap{display:flex;gap:4px}
-nav button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;font-family:var(--head);font-size:1.08rem;padding:.5rem .9rem;color:var(--mute);white-space:nowrap}
-nav button[aria-selected=true]{color:var(--text);border-bottom-color:var(--w1)}
-main.wrap{padding-top:20px}
-section[hidden]{display:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.wrap{padding-top:16px;padding-bottom:4px}
+nav{position:sticky;top:0;z-index:9;background:var(--night);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex}
+nav button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;font:700 1.1rem var(--head);color:var(--mute);padding:.5rem 1rem;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--text);border-bottom-color:var(--a)}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
-/* field */
-.field{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#map{display:block;width:100%;height:auto;margin-top:12px}
-#map text{font-family:var(--head);fill:var(--text);font-size:19px}
-#map .zname{font-size:25px;font-weight:700}
-#map .small{font-size:16px;fill:#d5e2dc}
-#map .ink{fill:#14252b;font-weight:700}
-#map .zone{cursor:pointer}
-#map .zone .bg{stroke:#cfe0d4;stroke-width:2;fill:#24513f}
-#map .zone:hover .bg{stroke-width:4}
-#map .zone:focus{outline:none} #map .zone:focus-visible .bg{stroke:var(--warn);stroke-width:6}
-#map .zone.sel .bg{stroke:#fff;stroke-width:5}
-#map.occ .zone.machine .bg{fill:#1c5678} #map.occ .zone.floorz .bg{fill:#5d5a36}
-#map.occ .zone.over .bg{stroke:var(--warn);stroke-width:7}
-#map .occn{display:none;font-weight:700;font-size:25px} #map.occ .occn{display:block}
-#map.occ .gearn{display:none}
-#map:not(.gear) .gear{display:none} #map:not(.arrows) .arrow{display:none}
-#map .tok circle{r:17px;stroke:#14252b;stroke-width:3}
-#map .tok text{fill:#14252b;font-weight:700;font-size:20px;text-anchor:middle}
-#map .tok{transition:opacity .2s;pointer-events:none} .dim{opacity:.22}
-#map .tok.over circle{stroke:var(--warn);stroke-width:6}
-#detail{border-top:4px solid var(--machine);background:var(--deck);padding:16px}
-#detail.floorz{border-color:var(--floor)}
-dl{margin:.6rem 0 0;display:grid;grid-template-columns:5.6rem 1fr;gap:.45rem .8rem}
-dt{color:var(--mute)} dd{margin:0}
-.board{margin-top:20px}
-.board .r{display:grid;grid-template-columns:8.6rem 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--deck2);align-items:center;min-height:43px}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{min-width:28px;height:28px;border-radius:14px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;color:#14252b;font:700 15px var(--head);background:var(--w1)}
-.wv2{background:var(--w2)} .wv3{background:var(--w3)}
-.overtext{color:var(--warn);font-weight:700}
+/* how it works */
+.idea{font:700 clamp(2rem,6.4vw,3.6rem)/1.08 var(--head);max-width:18ch;margin:32px 0 16px}
+.st{display:grid;grid-template-columns:52px 1fr;gap:4px 16px;padding:18px 0;border-top:1px solid var(--line)}
+.st .n{font:700 2.6rem/1 var(--head);color:var(--a)}
+.st p{margin:4px 0 0}
+.st b,.rules b{font-weight:700}
+.rules{padding-left:1.3em;margin:0;max-width:62ch} .rules li{margin:8px 0;padding-left:4px}
+.script{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px;max-width:70ch;margin:0} .script dt{font:700 1.05rem/1.55 var(--head)} .script dd{margin:0}
 
-/* rotation */
-.bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px 24px;background:var(--deck);padding:16px;margin-bottom:16px}
-.bar label,.fld{display:block}
-.bar .lab{display:flex;justify-content:space-between;gap:8px} .bar .lab b{font-family:var(--head)}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-details summary::before{content:"+";width:1.2em;font-weight:700} details[open]>summary::before{content:"\2212"}
-#alerts{margin:0 0 16px}
-.alert{border-left:6px solid var(--warn);background:#3c3a22;padding:10px 14px;margin-bottom:8px}
-.alert.good{border-color:var(--ok);background:#24402f} .alert p{margin:0}
-.gscroll{overflow-x:auto;background:var(--deck);position:relative}
-.gantt{min-width:900px;position:relative;padding:0 0 8px}
-.gr{display:grid;grid-template-columns:104px 1fr;height:32px}
-.gr.occrow{height:52px;border-top:1px solid var(--line)}
-.gr .gl{position:sticky;left:0;z-index:4;background:var(--deck);padding-left:10px;display:flex;align-items:center;font-size:.9rem;line-height:1.15;border-right:1px solid var(--line)}
-.gl i.wv2{background:var(--w2)} .gl i.wv3{background:var(--w3)}
-.gl i{width:10px;height:10px;border-radius:50%;margin-right:7px;flex:none}
-.gl i.wv1{background:var(--w1)}
-.gt{position:relative}
-.blk{position:absolute;top:3px;bottom:3px;overflow:hidden;font:600 13px/26px var(--head);text-align:center;color:#14252b;background:var(--floor);border-radius:2px}
-.blk.machine{background:var(--machine)} .blk.run{background:#5b7780;color:#fff} .blk.rox{background:transparent;border-bottom:3px dotted #8ba3a8}
-.blk.over{box-shadow:inset 0 0 0 3px #14252b,0 0 0 3px var(--warn);z-index:2}
-.tick{position:absolute;top:0;font-size:.8rem;color:var(--mute);transform:translateX(-50%);line-height:32px}
-.ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:3;pointer-events:none}
-.gt svg{position:absolute;inset:0;width:100%;height:100%}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 24px;font-size:.92rem}
-.key i{display:inline-block;width:22px;height:13px;margin-right:6px;vertical-align:-1px;border-radius:2px}
-
-/* run of show */
-.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start}
+/* race day */
+#clock{margin-top:16px;padding:20px 24px;background:var(--deck);display:grid;grid-template-columns:auto 1fr;gap:4px 32px;align-items:center}
+#clock.work{background:var(--a);color:var(--ink)} #clock.lap{background:#2c6a50} #clock.paused{background:var(--deck2);color:var(--text)}
+#big{font:700 clamp(5rem,21vw,10rem)/.95 var(--head);font-variant-numeric:tabular-nums}
+#what{font:700 clamp(1.7rem,5vw,2.9rem)/1.1 var(--head)} #then{font-size:1.1rem;margin-top:6px}
+.ctl{margin:12px 0} .look{flex:1 1 260px}
+#map{display:block;width:100%;height:auto;margin-top:8px}
+#map text{font-family:var(--head);fill:var(--text);font-size:21px;text-anchor:middle}
+#map .z{cursor:pointer} #map .z rect.bg{fill:#1f4a3b;stroke:#cfe0d4;stroke-width:2} #map .z.m rect.bg{fill:#1c5678}
+#map .z.sel rect.bg{stroke:#fff;stroke-width:6} #map .z:focus{outline:none} #map .z:focus-visible rect.bg{stroke:var(--warn);stroke-width:7}
+#map .z.over rect.bg{stroke:var(--warn);stroke-width:7}
+#map .big{font-size:44px;font-weight:700} #map .nm{font-size:27px;font-weight:700}
+#map .tok text{fill:var(--ink);font-weight:700;font-size:25px} #map .tok circle{stroke:var(--ink);stroke-width:3}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+#detail{background:var(--deck);padding:16px 18px;margin-top:8px} #detail p{margin:8px 0 0}
 table{border-collapse:collapse;width:100%} th{text-align:left;color:var(--mute);font-weight:500}
-th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--deck2);vertical-align:top}
-td:first-child{white-space:nowrap}
-tr.now td{background:var(--deck2)} tr.now td:first-child{box-shadow:inset 5px 0 0 var(--w1);padding-left:14px}
-fieldset{border:0;padding:0;margin:0 0 20px;min-width:0} legend{font-family:var(--head);font-weight:700;font-size:1.08rem;padding:0;margin-bottom:4px}
-.task{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--deck2);cursor:pointer}
+th,td{padding:10px 10px 10px 0;border-bottom:1px solid var(--deck2);vertical-align:top}
+#rot td,#rot th{text-align:center;padding:9px 4px} #rot tr.now td,#rot tr.now th{background:var(--deck2);color:var(--text);font-weight:700}
+#rot th:first-child{text-align:left;padding-left:8px;white-space:nowrap}
+
+/* scores */
+.total{display:flex;flex-wrap:wrap;gap:6px 40px;align-items:flex-end;margin:24px 0}
+#sum{font:700 clamp(4rem,16vw,7rem)/1 var(--head);font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:44px minmax(0,1fr) 108px 62px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--deck2);max-width:680px}
+.score .t{font:700 1.3rem var(--head);width:36px;height:36px;border-radius:50%;background:var(--a);color:var(--ink);display:grid;place-items:center} .score .t.b{background:var(--b)}
+.score .pl{font:700 1.1rem var(--head)}
+
+/* setup */
+.bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 28px;background:var(--deck);padding:18px}
+.bar span{display:flex;justify-content:space-between}
+.alert{border-left:6px solid var(--warn);background:#3c3a22;padding:12px 16px;margin:12px 0} .alert.good{border-color:var(--ok);background:#24402f}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0} legend{font:700 1.15rem var(--head);padding:0}
+.task{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--deck2);cursor:pointer}
 .task:has(:checked) span{color:var(--mute);text-decoration:line-through}
-progress{width:100%;height:10px;accent-color:var(--w1);margin:6px 0 16px}
 
-/* dock */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--deck);border-top:1px solid var(--line);padding:8px 0 max(10px,env(safe-area-inset-bottom))}
-.dockgrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 20px;align-items:center}
-#clock{font:700 1.9rem/1 var(--head);font-variant-numeric:tabular-nums;min-width:8.4rem}
-#clock small{display:block;font:500 .86rem/1.4 var(--body);color:var(--mute)}
-.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);line-height:1}
-
-/* cards */
-.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 24px}
-.paper{background:#fff;color:#111;color-scheme:light}
-#preview{padding:28px;max-width:780px}
-#preview,#print{font:14px/1.38 var(--body)}
-.card h2,.sheet h2{font-size:25px;margin:0;color:#111}
-.card h3,.sheet h3{font-size:15px;margin:12px 0 4px;color:#111}
-.card .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #111;padding-bottom:7px;gap:12px}
-.card .hd b{font:700 20px var(--head)}
-.card table,.sheet table{font-size:13px;margin-top:6px}
-.card th,.card td,.sheet th,.sheet td{border:1px solid #777;padding:5px 7px;color:#111;white-space:normal}
-.card th,.sheet th{background:#e6e6e6;font-weight:700}
-.card ul{margin:0;padding-left:18px} .card li{margin:1px 0}
-.card .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
-.box{display:inline-block;width:15px;height:15px;border:1.5px solid #111;vertical-align:-3px}
-.times{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
-.times div{border:2px solid #111;height:66px;padding:4px 7px;font-weight:600;font-size:12px}
-.sign{margin-top:20px;display:flex;gap:26px} .sign span{flex:1;border-top:1px solid #111;padding-top:3px;font-size:12px}
-#print{display:none;font-size:15px}
-#print table{font-size:14px} #print .times div{height:84px} #print .sign{margin-top:46px}
-
-@media(max-width:940px){.dockgrid{grid-template-columns:auto minmax(0,1fr) auto}.waves{grid-column:1/-1}.field,.two{grid-template-columns:minmax(0,1fr);gap:20px}}
-@media(max-width:620px){
-  body{padding-bottom:205px}
-  .wrap{padding:0 14px}
-  nav .wrap{padding:0;justify-content:space-between} nav button{padding:.5rem .55rem;font-size:1rem;flex:1}
-  #map{width:calc(100% + 20px);margin-left:-10px}
-  #map .zname,#map .occn{font-size:32px} #map text{font-size:27px} #map .small{font-size:24px}
-  #map .hidephone{display:none}
-  #map .tok circle{r:23px} #map .tok text{font-size:29px}
-  .dockgrid{grid-template-columns:auto 1fr}
-  .dockgrid .slide{grid-column:1/-1;grid-row:2} .dockgrid .waves{grid-column:1/-1}
-  .dockgrid .live{justify-content:flex-end;flex-wrap:nowrap}
-  .live button{padding:.3rem .6rem;font-size:.92rem;line-height:1.15}
-  .waves button{flex:1;min-height:40px;padding:.2rem}
-  #preview{padding:14px} #preview .times{grid-template-columns:1fr 1fr} #preview .cols{grid-template-columns:1fr}
-  #previewScroll{overflow-x:auto}
-  [data-ov]{flex:1;font-size:.86rem;line-height:1.15;padding:.3rem .5rem;gap:6px;text-align:left}
+@media(max-width:760px){
+  .wrap{padding:0 14px} nav .wrap{padding:0} nav button{flex:1;padding:.5rem .3rem;font-size:1.02rem}
+  .cols{grid-template-columns:minmax(0,1fr);gap:12px}
+  #clock{grid-template-columns:1fr;padding:14px 18px}
+  .ctl button{flex:1 1 auto}
+  #map{width:calc(100% + 20px);margin-left:-10px} #map text{font-size:30px} #map .nm{font-size:35px} #map .big{font-size:54px} #map .tok text{font-size:32px}
+  .score{grid-template-columns:38px minmax(0,1fr) 84px 44px;gap:8px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@page{size:portrait;margin:11mm}
+#print{display:none}
+@page{size:portrait;margin:12mm}
 @media print{
-  html{color-scheme:light}
-  body{background:#fff;color:#111;padding:0!important}
-  body>*:not(#print){display:none!important}
-  #print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{color-scheme:light} body{background:#fff;color:#111;padding:0} body>*:not(#print){display:none!important}
+  #print{display:block;font:16px/1.4 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #print>*{break-after:page;break-inside:avoid} #print>*:last-child{break-after:auto}
+  #print h2{font-size:38px;margin:0;color:#111} #print h3{font-size:20px;margin:18px 0 6px}
+  #print .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:5px solid #111;padding-bottom:8px;margin-bottom:14px;gap:16px}
+  #print th,#print td{border:1.5px solid #555;padding:9px 10px;color:#111} #print th{background:#e6e6e6;font-weight:700}
+  #print .card td{height:58px;vertical-align:middle} #print .card .in{min-width:110px}
+  #print ol,#print ul{margin:0;padding-left:24px} #print li{margin:4px 0}
+  #print .tot{display:flex;justify-content:flex-end;gap:14px;align-items:center;font:700 24px var(--head);margin:14px 0} #print .tot i{display:block;width:190px;height:70px;border:4px solid #111}
+  #print .sign{font-size:27px;line-height:1.32} #print .sign h2{font-size:78px;line-height:1.05} #print .sign h3{font-size:32px;margin:26px 0 6px} #print .sign .hd b{font:700 110px/.9 var(--head)} #print .sign li{margin:10px 0;padding-left:6px} #print .sign ol{padding-left:42px} #print .sign p{max-width:none}
+  #print .brief{font-size:14.5px} #print .brief h2{font-size:30px} #print .brief h3{margin:12px 0 4px} #print .brief td{padding:5px 9px} #print .brief li{margin:2px 0}
+  #print .mute{color:#333} #print .names{border-top:1.5px solid #111;margin-top:46px;padding-top:4px}
 }
 </style>
 </head>
 <body>
-<header class="wrap"><div class="top">
-  <h1>Rescue Squadron Mini-Hyrox</h1>
-  <button class="status" id="status" type="button"></button>
-</div></header>
-<nav aria-label="Planner views"><div class="wrap" role="tablist">
-  <button role="tab" id="tab-field" aria-controls="v-field">Field</button>
-  <button role="tab" id="tab-rotation" aria-controls="v-rotation">Rotation</button>
-  <button role="tab" id="tab-show" aria-controls="v-show">Run of show</button>
-  <button role="tab" id="tab-cards" aria-controls="v-cards">Cards</button>
+<header class="wrap"><h1>Rescue Squadron Mini-Hyrox</h1></header>
+<nav><div class="wrap" role="tablist" aria-label="Pages">
+<button role="tab" id="tab-how" aria-controls="v-how">How it works</button>
+<button role="tab" id="tab-race" aria-controls="v-race">Race day</button>
+<button role="tab" id="tab-score" aria-controls="v-score">Scores</button>
+<button role="tab" id="tab-setup" aria-controls="v-setup">Setup</button>
 </div></nav>
 <main class="wrap">
+<section id="v-how" role="tabpanel" aria-labelledby="tab-how"></section>
 
-<section id="v-field" role="tabpanel" aria-labelledby="tab-field">
-  <div class="field">
-    <div>
-      <div class="row" role="group" aria-label="Map overlays">
-        <button type="button" data-ov="gear">Gear staging</button>
-        <button type="button" data-ov="arrows">Lap arrows</button>
-        <button type="button" data-ov="occ">Wave occupancy</button>
-      </div>
-      <svg id="map" viewBox="0 0 1000 664" role="group" aria-label="Field map. Select a station for its gear, team cap and standard."></svg>
-      <p class="mute" id="mapkey"></p>
-    </div>
-    <div>
-      <div id="detail" aria-live="polite"></div>
-      <div class="board" id="board"></div>
-    </div>
+<section id="v-race" role="tabpanel" aria-labelledby="tab-race" hidden>
+  <div id="clock"><div id="big"></div><div><div id="what" aria-live="polite"></div><div id="then"></div></div></div>
+  <div class="row ctl">
+    <button type="button" class="primary" id="go"></button><button type="button" id="snd"></button><button type="button" id="end">End race</button>
+    <label class="look" id="look"><span class="mute" id="looklab"></span><input type="range" id="scrub" min="0" step="15"></label>
   </div>
+  <div class="cols"><div><svg id="map" viewBox="0 0 1000 610" role="group" aria-label="Field map. Select a station to see the move."></svg></div><div id="detail" aria-live="polite"></div></div>
+  <h2>Who goes where</h2><p class="mute">Team numbers at each station. Every round, move one station to the right. From 5, go back to 1.</p>
+  <table id="rot"></table>
 </section>
 
-<section id="v-rotation" role="tabpanel" aria-labelledby="tab-rotation" hidden>
-  <h2>What if?</h2>
-  <div class="bar" id="bar"></div>
-  <details><summary>Station times, course and start time</summary><div class="bar" id="bar2"></div></details>
-  <div class="row" style="margin:12px 0 16px">
-    <button type="button" class="primary" id="best">Find the best wave offset</button>
-    <button type="button" id="reset">Reset to defaults</button>
-    <span id="bestmsg" role="status"></span>
-  </div>
-  <div id="alerts" aria-live="polite"></div>
-  <h2>Who is where, minute by minute</h2>
-  <div class="gscroll" tabindex="0" aria-label="Rotation chart, scrolls sideways"><div class="gantt" id="gantt"></div></div>
-  <div class="key"><span><i style="background:var(--machine)"></i>Machine station</span><span><i style="background:var(--floor)"></i>Non-machine station</span><span><i style="background:#5b7780"></i>Run lap</span><span><i style="border-bottom:3px dotted #8ba3a8"></i>Roxzone transition</span><span><i style="background:none;border:3px solid var(--warn)"></i>Overbooked</span></div>
-  <h2>What if teams don't hold the plan?</h2>
-  <div id="stress"></div>
+<section id="v-score" role="tabpanel" aria-labelledby="tab-score" hidden>
+  <div class="total"><div><div>Squadron score</div><div id="sum"></div></div><label>Score to beat<input type="number" inputmode="numeric" min="0" id="beat" placeholder="None yet"></label><p id="verdict" role="status" style="margin:0"></p></div>
+  <p class="mute">Collect the cards and type in each team's total.</p>
+  <div id="scores"></div>
+  <div class="row" style="margin-top:20px"><button type="button" id="clearscore">Clear all scores</button></div>
 </section>
 
-<section id="v-show" role="tabpanel" aria-labelledby="tab-show" hidden>
-  <div class="two">
-    <div><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Run of show</h2><button type="button" data-print="show">Print run of show</button></div><table id="show"></table></div>
-    <div><h2>Setup checklist</h2><p class="mute" id="chkcount" style="margin:0"></p><progress id="prog" max="1" aria-label="Setup progress"></progress><div id="checks"></div><button type="button" id="clearchk">Clear all ticks</button></div>
-  </div>
-</section>
-
-<section id="v-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
-  <div class="row" style="margin-bottom:20px">
-    <button type="button" class="primary" data-print="cards" id="printall"></button>
-    <button type="button" data-print="one">Print this card</button>
-    <button type="button" data-print="standards">Print station standards</button>
-  </div>
-  <h2>Team names</h2><div class="names" id="names"></div>
-  <label class="fld" style="max-width:320px;margin-bottom:14px">Card to preview<select id="pick"></select></label>
-  <div id="previewScroll"><div class="paper" id="preview"></div></div>
+<section id="v-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+  <h2>Print</h2>
+  <div class="row"><button type="button" class="primary" data-print="cards">Team cards</button><button type="button" data-print="signs">Five station signs</button><button type="button" data-print="brief">10-minute brief</button></div>
+  <h2>Plan for the day</h2><table id="show"></table>
+  <h2>Teams, gear and timing</h2><div class="bar" id="bar"></div><div id="alerts" aria-live="polite"></div>
+  <button type="button" id="reset">Reset to defaults</button>
+  <h2>Setup checklist</h2><p class="mute" id="cnt"></p><div id="checks"></div><button type="button" id="clearchk">Clear all ticks</button>
 </section>
 </main>
-
-<div id="dock"><div class="wrap dockgrid">
-  <div id="clock" class="num"></div>
-  <div class="slide"><input type="range" id="scrub" min="0" max="90" step="0.5" aria-label="Minute of the event"><div class="scale" aria-hidden="true"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75</span><span>90 min</span></div></div>
-  <div class="row live"><button type="button" id="play">Play</button><button type="button" id="live"></button><button type="button" id="endlive" hidden>End live</button></div>
-  <div class="row waves" id="waves" role="group" aria-label="Wave selector"></div>
-</div></div>
-<div id="print" class="paper"></div>
-
+<div id="print"></div>
 <script>
 'use strict';
-/* ============================== EVENT DATA (edit here) ============================== */
-const STATIONS = {
-  ski:{name:'SkiErg',short:'Ski',machine:true,capKey:'ski',mins:4.75,target:'1,000 m',share:'200 m each, 5 turns',
-    gear:c=>`${c.ski} SkiErg${c.ski>1?'s':''} on floor stands, one per team`,
-    dir:'Come up the aisle on the left, line up behind your SkiErg, leave on the right.',
-    std:'Arms start fully extended overhead. Pull to the hips and hinge. Feet stay on the base.',
-    self:'Did the monitor read the full 1,000 m before we left?',scale:'Shorter turns, such as 100 m each, twice round.'},
-  lunge:{name:'Sandbag lunges',short:'Lunge',capKey:'bags',mins:4.75,target:'100 m',share:'20 m each, 5 turns',
-    gear:c=>`${c.bags} sandbags, one per team. Suggested 20 kg or 10 kg`,
-    dir:'10 m lane, out and back. Keep to your lane and hand the bag over at the start cone.',
-    std:'Bag across the neck and shoulders. Back knee touches the turf every step. Stand tall between steps.',
-    self:'Did every back knee touch, and did we stand fully each step?',scale:'Hold one dumbbell at the chest, or lunge with no load.'},
-  row:{name:'RowErg',short:'Row',machine:true,capKey:'row',mins:4.75,target:'1,000 m',share:'200 m each, 5 turns',
-    gear:c=>`${c.row} RowErg${c.row>1?'s':''}, one per team. Damper starts at 5`,
-    dir:'Come up the aisle on the left, wait behind the seat end, leave on the right. Never step over a rail.',
-    std:'Feet strapped in. Stay seated until your turn is done. Next rower is ready before the change.',
-    self:'Did the monitor read the full 1,000 m before we left?',scale:'Shorter turns, such as 100 m each, twice round.'},
-  carry:{name:"Farmer's carry",short:'Carry',capKey:'kb',mins:4,target:'200 m',share:'40 m each, 5 turns',
-    gear:c=>`${c.kb} kettlebell pairs, one per team. Suggested 2 × 24 kg or 2 × 16 kg. Dumbbells as backup`,
-    dir:'20 m lane, out and back. Turn round the far cone and hand over at the start cone.',
-    std:'One bell in each hand, arms straight at your sides. Set them down any time. Restart where you stopped.',
-    self:'Did we round the far cone every time?',scale:'Use a lighter pair or dumbbells. Same distance.'},
-  wall:{name:'Wall balls',short:'Wall',capKey:'balls',mins:4.25,target:'100 reps',share:'20 reps each, 5 turns',
-    gear:c=>`${c.balls} balls, 2 per team. Suggested 6 kg or 4 kg`,
-    dir:'Face the target, teammates 2 m behind. Come in on the left, leave on the right.',
-    std:'Hips below knees in the squat, then the ball hits the target. Suggested target 10 ft or 9 ft.',
-    self:'Did we count only full-depth reps that reached the target?',scale:'Lighter ball or lower target. No wall or crossbar: thruster to full lockout.'}
-};
-const ORDER=['ski','lunge','row','carry','wall'];   // machines are separated by floor stations
-const DEFAULTS={teams:10,offset:4,ski:2,row:3,bags:5,kb:4,balls:11,pace:0,spread:10,order:'rotate',
-  laps:1,loop:400,runpace:6,rox:0.75,start:'07:00',
-  ski_m:4.75,lunge_m:4.75,row_m:4.75,carry_m:4,wall_m:4.25};
-const RACE_START=20, WAVE_SIZE=5, STATION_CAP=7;    // minutes, teams, minutes
-const CHECKLIST=[
-  ['The day before',['Fit fresh D cells in all 5 erg monitors and test them','Count sandbags, balls and kettlebell pairs, then update the gear numbers in Rotation','Print team cards, bring pens and clipboards','Check the forecast and agree the rain and lightning plan']],
-  ['Field and loop',['Walk the concrete loop and clear debris, hoses and sprinkler heads','Measure one lap and enter it in Rotation','Chalk or tape the start and finish line','Cone the IN gate, the OUT gate and the five Roxzone lanes','Chalk lap arrows at all four corners','Cone five 10 m lunge lanes','Cone the 20 m carry lanes']],
-  ['Ergs',['Move the ergs out before warm-up, then close the haul route','Put SkiErgs on their floor stands on level ground, 4 ft clear in front','Park RowErgs parallel with a 3 ft walkway between them','Tape a box round each erg bay','Set each monitor to a 1,000 m piece and dampers to 5']],
-  ['Floor gear',['Lay out sandbags, one per lunge lane','Pair up kettlebells and put dumbbells beside them','Mark the wall-ball target and check it is solid','Tape a standards sheet at every station']],
-  ['Water and safety',['Set water points by the Roxzone and the cooldown area','Place the AED and first aid kit, and name who responds','Confirm vehicle access to the field is clear','Put one visible clock at the start line']]
+/* ===================== EDIT HERE ===================== */
+const STATIONS=[
+ {id:'ski',name:'SkiErg',short:'Ski',machine:1,unit:'SkiErgs',steps:['Stand facing the machine and grab both handles up high.','Pull down hard to your hips, bending as you go, like planting ski poles.','Stand tall, reach back up and repeat.'],
+  count:'Meters on the screen',pts:'1 point for every 10 meters',card:'Meters ÷ 10',how:'Reset the screen before you start, then let it run for the whole team.',easy:'Pull slower. Keep your arms moving.'},
+ {id:'bags',name:'Sandbag lunges',short:'Lunge',unit:'Sandbags',steps:['Put the sandbag across the back of your shoulders.','Take a long step and touch your back knee softly to the turf.','Stand all the way up, then step with the other leg.'],
+  count:'Every step',pts:'1 point for every step',card:'Steps',how:'Go down your lane, turn at the cone and come back.',easy:'Drop the bag and lunge with no weight.'},
+ {id:'row',name:'RowErg',short:'Row',machine:1,unit:'RowErgs',steps:['Sit down, strap your feet in and grab the handle.','Push with your legs first, then pull the handle to your ribs.','Slide back in slowly and repeat.'],
+  count:'Meters on the screen',pts:'1 point for every 10 meters',card:'Meters ÷ 10',how:'Reset the screen before you start, then let it run for the whole team.',easy:'Row slower. Long, smooth pulls.'},
+ {id:'kb',name:"Farmer's carry",short:'Carry',unit:'Kettlebell pairs',steps:['Pick up one kettlebell in each hand with a flat back.','Stand tall and walk fast to the far cone, 20 meters away.','Turn and walk back. Put the bells down whenever you need to.'],
+  count:'Each trip from cone to cone',pts:'5 points for every trip',card:'Trips × 5',how:'If time runs out mid-trip, that trip does not count.',easy:'Take lighter kettlebells or dumbbells.'},
+ {id:'balls',name:'Wall balls',short:'Wall',unit:'Wall balls',steps:['Hold the ball at your chest and face the target.','Squat down until your hips are level with your knees.','Stand up fast and throw the ball at the target. Catch it and repeat.'],
+  count:'Every throw that hits the target',pts:'1 point for every hit',card:'Hits',how:'Teammates stand 2 meters back.',easy:'Lighter ball, a lower target, or a smaller squat.'}
 ];
-const RULES=['You go, I go: one person works, four rest. Swap when the share is done.','Everyone takes one share. With four people, one person goes twice.','Run every lap together. After station 5, cross the finish line together: the last runner is your time.','If no machine is free, wait in its Roxzone lane. Write down the wait and subtract it.','7 minutes is the limit at any station. If you hit it, move on and add 1 minute.','See a bad rep? Call it on yourself and do it again.'];
+const DEFAULTS={teams:10,ski:2,bags:5,row:3,kb:4,balls:11,lap:4,turn:1,start:'07:00'};
+const BRIEF_MIN=10,WARM_MIN=10,ROUNDS=5;
+const CTRL=[['teams','Teams',5,15,1],['ski','SkiErgs',1,4,1],['row','RowErgs',1,5,1],['bags','Sandbags',1,8,1],['kb','Kettlebell pairs',1,8,1],['balls','Wall balls',1,20,1],['lap','Minutes for lap and water',2,8,.5],['turn','Minutes per person',.5,2,.25]];
+const CHECKLIST=[['The day before',['Test all 5 erg monitors and fit fresh D cells','Count sandbags, balls and kettlebells','Print team cards and station signs, find 10 pens','Pick someone to run the clock and someone to add up scores','Check the weather']],
+ ['On the field',['Walk the concrete loop and clear anything in the way','Mark the start line and chalk arrows round the loop','Set up five stations in order, 1 to 5, left to right','Put ergs at the gym end, off the concrete, with a 3 ft gap between rowers','Put SkiErgs on flat ground, 4 ft clear in front','Cone the lunge lanes and the 20 m carry lanes','Mark the wall-ball target and check it is solid','Tape a sign at every station']],
+ ['Just before',['Put out water by the start line','Place the AED and first aid kit, and name who responds','Test the clock sound on a speaker, and bring a whistle as backup']]];
+const rules=()=>[`<b>One person works at a time.</b> Swap every ${mins(cfg.turn)}, when you hear the beep.`,'<b>Everyone takes a turn at every station.</b> With four people, the first person goes again. With six, take turns sitting out.','<b>Teammates count out loud.</b> Bad rep? Don\'t count it. Nobody is checking but you.','<b>Go at your own pace.</b> You can slow down, go lighter or walk the lap any time. The lap is not scored.','<b>Long horn means stop.</b> Write down your score, then start the next lap together.'];
+const brief=()=>[['0 to 2','Say the idea: we all run a lap together, then work a station until the horn. Five times.'],['2 to 7','Walk to each station and have one person show the move. One minute each.'],['7 to 9','Read the five rules out loud. Play the swap beep and the stop horn.'],['9 to 10','Hand out cards. Each team points to its first station. Questions.']];
 
-/* ============================== STORAGE ============================== */
-const KEY='mini-hyrox-rect-v1';
-const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(KEY+':'+k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(KEY+':'+k,JSON.stringify(v))}catch{}}};
-let cfg={...DEFAULTS,...store.get('cfg',{})};
-let names=store.get('names',{}), checks=store.get('checks',{});
-let anchor=store.get('anchor',null), follow=anchor!==null;
-let T=34, wave=0, tab='field', sel='ski', card=0, plan, conf, stressR, playing=null;
-let ov=store.get('ov',{gear:true,arrows:true,occ:true});
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const teamName=i=>(names[i]||'').trim()||`Team ${i+1}`;
-const cap=(id,c=cfg)=>id==='wall'?Math.floor(c.balls/2):c[STATIONS[id].capKey];
-const mmss=m=>{const s=Math.round(m*60);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-const wall=m=>{const [h,n]=(cfg.start||'07:00').split(':').map(Number);const x=(h*60+n+Math.floor(m+1e-6))%1440;return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
-
-/* ============================== ROTATION ENGINE ==============================
-   Each wave holds up to 5 teams and each starts at a different station, then all step
-   through ORDER in the same direction. On plan, one wave puts one team on each station,
-   and the run lap is the buffer between them. A second wave makes two at most. */
-function build(c){
-  const run=c.laps*c.loop/1000*c.runpace, k=1+c.pace/100, teams=[];
-  for(let i=0;i<c.teams;i++){
-    const w=Math.floor(i/WAVE_SIZE), first=c.order==='rotate'?i%WAVE_SIZE:0;
-    let t=RACE_START+w*c.offset; const ph=[], start=t;
-    for(let j=0;j<5;j++){
-      const s=ORDER[(first+j)%5];
-      for(const [type,d] of [['run',run*k],['rox',c.rox],['station',c[s+'_m']*k]]){ph.push({type,s,leg:j,a:t,b:t+d,i});t+=d}
-    }
-    teams.push({i,wave:w,start,end:t,ph});
-  }
-  // Give each visit a unit (erg, lane or bag). A unit number at or past the cap is overbooked.
-  for(const s of ORDER){
-    const busy=[];
-    teams.flatMap(x=>x.ph.filter(p=>p.type==='station'&&p.s===s)).sort((x,y)=>x.a-y.a||x.i-y.i).forEach(p=>{
-      let u=busy.findIndex(b=>b<=p.a+1e-6); if(u<0)u=busy.length; busy[u]=p.b; p.unit=u;});
-  }
-  return teams;
-}
-function occupancy(teams,s){
-  const v=teams.flatMap(x=>x.ph.filter(p=>p.type==='station'&&p.s===s));
-  const cuts=[...new Set(v.flatMap(p=>[p.a,p.b]).map(x=>+x.toFixed(4)))].sort((a,b)=>a-b), out=[];
-  for(let k=0;k<cuts.length-1;k++){const m=(cuts[k]+cuts[k+1])/2;out.push({a:cuts[k],b:cuts[k+1],who:v.filter(p=>p.a<=m&&p.b>m).map(p=>p.i)})}
-  return out;
-}
-function conflicts(teams,c){
-  const out=[];
-  for(const s of ORDER){let cur=null;
-    for(const o of occupancy(teams,s)){
-      if(o.who.length>cap(s,c)){
-        if(cur&&Math.abs(cur.b-o.a)<1e-3){cur.b=o.b;cur.peak=Math.max(cur.peak,o.who.length);o.who.forEach(x=>cur.who.add(x))}
-        else out.push(cur={s,a:o.a,b:o.b,peak:o.who.length,who:new Set(o.who)});
-      }}
-  }
-  return out;
-}
-/* Replays the race many times with uneven paces, first come first served at each station.
-   Fixed seed, so the same settings always give the same answer. */
-function stress(c,trials=300){
-  let seed=20251; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-  const run=c.laps*c.loop/1000*c.runpace, k=1+c.pace/100, sp=c.spread/100, longest=[], ends=[]; let held=0;
-  if(ORDER.some(s=>cap(s,c)<1))return{pct:100,p95:99,end:99};
-  for(let n=0;n<trials;n++){
-    const free={}; ORDER.forEach(s=>free[s]=Array(cap(s,c)).fill(0));
-    const jig=()=>1+(rnd()-.5)*.1;
-    const q=Array.from({length:c.teams},(_,i)=>{const f=k*(1+(rnd()*2-1)*sp);return{f,j:0,o:c.order==='rotate'?i%5:0,t:RACE_START+Math.floor(i/5)*c.offset+run*f*jig()+c.rox}});
-    let worst=0,end=0;
-    for(;;){
-      let x=null; for(const y of q)if(y.j<5&&(!x||y.t<x.t))x=y;
-      if(!x)break;
-      const s=ORDER[(x.o+x.j)%5], fr=free[s]; let u=0; for(let z=1;z<fr.length;z++)if(fr[z]<fr[u])u=z;
-      const go=Math.max(x.t,fr[u]); worst=Math.max(worst,go-x.t);
-      const done=go+c[s+'_m']*x.f*jig(); fr[u]=done; x.j++; end=Math.max(end,done); x.t=done+run*x.f*jig()+c.rox;
-    }
-    if(worst>.25)held++; longest.push(worst); ends.push(end);
-  }
-  const p=a=>a.sort((x,y)=>x-y)[Math.floor(a.length*.95)];
-  return{pct:Math.round(held/trials*100),p95:p(longest),end:p(ends)};
-}
-const lastEnd=teams=>Math.max(...teams.map(x=>x.end));
-function runOfShow(teams=plan,c=cfg){
-  const last=lastEnd(teams), first=Math.min(...teams.map(x=>x.end)), cut=Math.ceil(last+5), waves=teams[teams.length-1].wave+1;
-  const r=[[0,'Brief','Rules, stations, honor system, safety. Hand out cards and pens.'],
-    [8,'Warm-up','One easy lap together, then lunges, hinges, light squats and shoulder prep.'],
-    [18,'Stage wave 1','Line up in Roxzone lanes by first station. Captains check their first station on the card.']];
-  for(let w=0;w<waves;w++){const g=teams.filter(x=>x.wave===w);r.push([RACE_START+w*c.offset,`Launch wave ${w+1}`,`Teams ${g[0].i+1} to ${g[g.length-1].i+1}. Lap first, then the first station.`])}
-  r.push([first,'First finish on plan','Finishers clear to the cooldown area and write their time.'],[last,'Last finish on plan','Everyone else cheers the last team in.'],
-    [cut,'Race cutoff','Any team still out stops and writes how many stations it finished.'],
-    [cut,'Tie-breaker','For teams within 10 seconds: one rower each, 250 m, side by side. Skip if there is no tie.'],
-    [cut+4,'Cooldown and awards','Walk a lap, stretch, read out times. Ergs go back inside.'],[cut+12,'Done','Field clear, gear counted.']);
-  return r;
-}
-const eventEnd=(t,c)=>Math.ceil(lastEnd(t)+5)+12;
-
-function phaseAt(tm,t){
-  if(t<tm.start)return{type:'wait'}; if(t>=tm.end)return{type:'done'};
-  return tm.ph.find(p=>t>=p.a&&t<p.b)||{type:'done'};
+/* ===================== STATE ===================== */
+const KEY='squadron-hyrox-v2:';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}};
+let cfg={...DEFAULTS,...get('cfg',{})},names=get('names',{}),pts=get('pts',{}),checks=get('checks',{}),beat=get('beat',''),race=get('race',null),look=0,sel=0,tab='how',actx=null,lastKey='',wake=null;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tn=i=>(names[i]||'').trim()||`Team ${i+1}`;
+const mins=m=>m===1?'minute':m<1?`${m*60} seconds`:`${m} minutes`;
+const lapS=()=>cfg.lap*60,turnS=()=>cfg.turn*60,workS=()=>turnS()*5,roundS=()=>lapS()+workS(),totalS=()=>roundS()*ROUNDS;
+const mss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const wall=m=>{const[h,n]=cfg.start.split(':').map(Number),x=(h*60+n+Math.floor(m+1e-6))%1440;return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
+/* Team i starts at station i mod 5 and moves one to the right every round. */
+const at=(i,r)=>(i+r)%5, teamsAt=(s,r)=>Array.from({length:cfg.teams},(_,i)=>i).filter(i=>at(i,r)===s);
+const perStation=()=>Math.ceil(cfg.teams/5);
+const elapsed=()=>!race?look:Math.min(totalS(),race.base+(race.on?(Date.now()-race.at)/1000:0));
+function seg(t){
+  if(t>=totalS())return{k:'done',r:4,left:0};
+  const r=Math.floor(t/roundS()),x=t-r*roundS();
+  if(x<lapS())return{k:'lap',r,left:lapS()-x,f:x/lapS()};
+  const p=Math.floor((x-lapS())/turnS());return{k:'work',r,p,left:turnS()-(x-lapS()-p*turnS()),all:roundS()-x};
 }
 
-/* ============================== MAP ============================== */
-const Z={row:[120,146,248,146],wall:[388,146,224,146],ski:[632,146,248,146],lunge:[120,322,290,112],carry:[590,322,290,112]};
-const LANES=['row','lunge','wall','carry','ski'];     // Roxzone lanes, left to right as the field lies
-const LX=k=>362+k*69;
+/* ===================== HOW IT WORKS ===================== */
+function drawHow(){
+  $('v-how').innerHTML=`<p class="idea">Run a lap together. Work a station. Do it five times.</p>
+  <p>The whole squadron moves on one clock. You're on a team of five. At each station every person works for ${mins(cfg.turn).replace(/^minute$/,'one minute')}, and your team scores points. Most points wins, and all the teams add up to one squadron score to beat next quarter.</p>
+  <p>Never done a Hyrox? That's fine. This page is all you need to know.</p>
+  <h2>The five stations</h2>${STATIONS.map((s,i)=>`<div class="st"><div class="n">${i+1}</div><div><h3>${s.name}</h3><p>${s.steps.join(' ')}</p><p><b>Count:</b> ${s.count.toLowerCase()}. ${s.pts}.</p><p class="mute"><b>Easier:</b> ${s.easy}</p></div></div>`).join('')}
+  <h2>Five rules</h2><ol class="rules">${rules().map(x=>`<li>${x}</li>`).join('')}</ol>
+  <h2>For whoever gives the brief</h2><dl class="script">${brief().map(([a,b])=>`<dt>Min ${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+}
+
+/* ===================== MAP ===================== */
+const CX=i=>180+i*160;
+const cap=s=>cfg[s.id];
 function drawMap(){
-  const a=[];
-  a.push(`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
-  <pattern id="mow" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#2a6048"/><rect width="40" height="80" fill="#2f694f"/></pattern></defs>
-  <rect x="100" y="4" width="800" height="50" fill="#34474e"/><text x="500" y="37" text-anchor="middle">Gym (ergs and gear)</text>
-  <rect x="40" y="70" width="920" height="550" rx="34" fill="#8d9a9b"/><rect x="100" y="130" width="800" height="430" fill="url(#mow)"/>
-  <path id="lap" d="M700 590H900Q930 590 930 560V130Q930 100 900 100H100Q70 100 70 130V560Q70 590 100 590H400" fill="none"/>`);
-  // loop arrows
-  const arr=(d)=>`<path class="arrow" d="${d}" stroke="#fff" stroke-width="5" fill="none" marker-end="url(#ah)"/>`;
-  a.push(arr('M790 590H870'),arr('M930 400V290'),arr('M640 100H520'),arr('M300 100H200'),arr('M70 270V380'),arr('M200 590H300'));
-  // interior aisle: up on the left, back on the right
-  a.push(`<rect x="430" y="300" width="140" height="158" fill="#24513f"/>`,arr('M465 440V320'),arr('M535 320V441H700V552'));
-  a.push(`<text class="small hidephone arrow" x="446" y="392" transform="rotate(-90 446 392)" text-anchor="middle">to stations</text><text class="small hidephone arrow" x="560" y="376" transform="rotate(90 560 376)" text-anchor="middle">to loop</text>`);
-  // start / finish and gates
-  a.push(`<rect x="746" y="560" width="12" height="60" fill="#fff"/><text x="752" y="652" text-anchor="middle">Start / finish</text>
-  <g class="arrow"><path d="M385 590Q410 588 410 552" stroke="#fff" stroke-width="5" fill="none" marker-end="url(#ah)"/><path d="M500 590H600" stroke="#fff" stroke-width="5" fill="none" marker-end="url(#ah)"/></g>
-  <text class="ink" x="352" y="612" style="fill:#14252b">IN</text><text class="ink" x="676" y="612" style="fill:#14252b">OUT</text>`);
-  // Roxzone
-  a.push(`<rect x="328" y="462" width="344" height="92" fill="#17343a" stroke="#cfe0d4" stroke-width="2"/>`);
-  LANES.forEach((s,k)=>{if(k)a.push(`<line x1="${328+k*68.8}" y1="462" x2="${328+k*68.8}" y2="554" stroke="#cfe0d4" stroke-dasharray="6 5"/>`);a.push(`<text class="small hidephone" x="${LX(k)}" y="481" text-anchor="middle">${STATIONS[s].short}</text>`)});
-  a.push(`<text class="small" x="318" y="484" text-anchor="end">Roxzone</text><text class="small gear" x="112" y="544">Water, AED</text><text class="small" x="888" y="544" text-anchor="end">Cooldown</text>`);
-  // stations
-  for(const s of ORDER){
-    const st=STATIONS[s],[x,y,w,h]=Z[s],n=Math.max(cap(s),1),g=[];
-    for(let u=0;u<n;u++){const cx=ux(s,u),cy=y+h-46;
-      if(s==='row')g.push(`<rect x="${cx-9}" y="${cy-38}" width="18" height="76" rx="3" fill="#b9d4dd"/><circle cx="${cx}" cy="${cy-30}" r="13" fill="#b9d4dd"/>`);
-      else if(s==='ski')g.push(`<rect x="${cx-18}" y="${cy-36}" width="36" height="66" rx="3" fill="#b9d4dd"/><circle cx="${cx}" cy="${cy-28}" r="11" fill="#14252b"/>`);
-      else if(s==='wall')g.push(`<rect x="${cx-15}" y="${y+40}" width="30" height="7" fill="#fff"/><circle cx="${cx-10}" cy="${cy+25}" r="8" fill="#d9cd9a"/><circle cx="${cx+10}" cy="${cy+25}" r="8" fill="#d9cd9a"/>`);
-      else g.push(`<path d="M${cx} ${y+42}V${y+h-8}" stroke="#d9cd9a" stroke-width="3" stroke-dasharray="4 6"/><circle cx="${cx}" cy="${y+42}" r="5" fill="#ff8a3d"/><circle cx="${cx}" cy="${y+h-10}" r="5" fill="#ff8a3d"/>`);
-    }
-    const cnt={ski:cfg.ski,row:cfg.row,lunge:cfg.bags,carry:cfg.kb,wall:cfg.balls}[s];
-    const unit={ski:'ergs',row:'ergs',lunge:'bags',carry:'pairs',wall:'balls'}[s];
-    a.push(`<g class="zone ${st.machine?'machine':'floorz'}" data-s="${s}" tabindex="0" role="button" aria-label="${st.name}, ${cnt} ${unit}, team cap ${cap(s)}">
-      <rect class="bg" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text class="zname" x="${x+10}" y="${y+29}">${st.short}</text>
-      <text class="gearn gear small" x="${x+w-10}" y="${y+27}" text-anchor="end">${cnt} ${unit}</text><text class="occn" x="${x+w-10}" y="${y+29}" text-anchor="end"></text><g class="gear">${g.join('')}</g></g>`);
-  }
-  a.push('<g id="toks"></g>');
+  const a=[`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+  <rect x="100" y="2" width="800" height="44" fill="#34474e"/><text x="500" y="33">Gym</text>
+  <rect x="30" y="56" width="940" height="548" rx="34" fill="#7f8d8f"/><rect x="92" y="118" width="816" height="424" fill="#2c6a50"/>
+  <path id="lap" d="M500 573H908Q939 573 939 542V118Q939 87 908 87H92Q61 87 61 118V542Q61 573 92 573H500" fill="none"/>`];
+  for(const d of['M700 573H800','M939 400V280','M760 87H640','M360 87H240','M61 260V380','M200 573H300'])a.push(`<path d="${d}" stroke="#fff" stroke-width="5" marker-end="url(#ah)"/>`);
+  STATIONS.forEach((s,i)=>{const x=CX(i)-74,n=cap(s);let g='';
+    const shown=Math.min(n,6);for(let u=0;u<shown;u++){const c=x+148*(u+.5)/shown;
+      g+=s.id==='row'?`<path d="M${c} 252V310" stroke="#b9d4dd" stroke-width="12"/><circle cx="${c}" cy="254" r="11" fill="#b9d4dd"/>`:s.id==='ski'?`<rect x="${c-13}" y="246" width="26" height="60" rx="3" fill="#b9d4dd"/>`:s.id==='balls'?`<rect x="${c-9}" y="240" width="18" height="7" fill="#fff"/><circle cx="${c}" cy="298" r="9" fill="#d9cd9a"/>`:`<path d="M${c} 250V310" stroke="#d9cd9a" stroke-width="3" stroke-dasharray="5 7"/><circle cx="${c}" cy="248" r="5" fill="#ff8a3d"/><circle cx="${c}" cy="312" r="5" fill="#ff8a3d"/>`}
+    a.push(`<g class="z ${s.machine?'m':''} ${perStation()>n?'over':''}" data-s="${i}" tabindex="0" role="button" aria-label="Station ${i+1}, ${s.name}"><rect class="bg" x="${x}" y="130" width="148" height="284" rx="4"/><text class="big" x="${CX(i)}" y="182">${i+1}</text><text class="nm" x="${CX(i)}" y="222">${s.short}</text>${g}</g>`)});
+  a.push(`<path d="M250 440H750" stroke="#fff" stroke-width="4" marker-end="url(#ah)"/><text x="500" y="474">Next round: one to the right</text><text x="500" y="522">Water and score cards</text><rect x="495" y="542" width="10" height="62" fill="#fff"/><g id="toks"></g>`);
   $('map').innerHTML=a.join('');
-  $('toks').innerHTML=plan.map(t=>`<g class="tok" data-i="${t.i}"><circle fill="var(--w${t.wave+1})"/><text dy=".35em">${t.i+1}</text></g>`).join('');
+  $('toks').innerHTML=Array.from({length:cfg.teams},(_,i)=>`<g class="tok"><circle r="24" fill="${i%10<5?'var(--a)':'var(--b)'}"/><text dy=".35em">${i+1}</text></g>`).join('');
 }
-function ux(s,u){const [x,,w]=Z[s],n=Math.max(cap(s),1);return x+w*(Math.min(u,n-1)+.5)/n+(u>=n?26*(u-n+1):0)}
-function position(tm,p,t,doneRank,pack){
-  if(p.type==='wait'){return[LX(LANES.indexOf(tm.ph[0].s))+(cfg.order==='rotate'?0:(tm.i%5-2)*30), 498+tm.wave*21]}
-  if(p.type==='done')return[738+(doneRank%5)*35,462+Math.floor(doneRank/5)*33];
-  if(p.type==='rox')return[LX(LANES.indexOf(p.s)),514];
-  if(p.type==='run'){
-    // The first run starts at the line, 52 units past the OUT gate. A pack trails back along the loop.
-    const path=$('lap'),L=path.getTotalLength(),gap=300,from=p.leg?0:52;
-    let d=from+(t-p.a)/(p.b-p.a)*(L*cfg.laps+gap*(cfg.laps-1)-from)-pack*36;
-    if(d<0)return[700+d,590];
-    d%=L+gap; if(d>L)return[400+(d-L),590];
-    const q=path.getPointAtLength(d);return[q.x,q.y];
-  }
-  const [,y,,h]=Z[p.s];return[ux(p.s,p.unit),p.unit>=cap(p.s)?y+h-8:y+h-46];
+function placeTeams(s){
+  const path=$('lap'),L=path.getTotalLength();
+  [...$('toks').children].forEach((g,i)=>{let x,y;
+    if(s.k==='lap'){const d=s.f*L-i*30,q=d<0?{x:500+d,y:573}:path.getPointAtLength(d);x=q.x;y=q.y}
+    else{const st=at(i,s.r),n=perStation(),j=Math.floor(i/5);x=CX(st)+(j-(n-1)/2)*(n>2?46:62);y=362}
+    if(s.k==='done'){x=230+(i%10)*60;y=i<10?490:540}
+    g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`)});
 }
+function drawDetail(){const s=STATIONS[sel],n=cap(s);
+  document.querySelectorAll('#map .z').forEach((z,i)=>z.classList.toggle('sel',i===sel));
+  $('detail').innerHTML=`<h3>${sel+1}. ${s.name}</h3><p>${s.steps.join(' ')}</p><p><b>Count:</b> ${s.count.toLowerCase()}. ${s.pts}. ${s.how}</p><p><b>Easier:</b> ${s.easy}</p><p class="mute">Gear: ${n} ${s.unit.toLowerCase().replace('skierg','SkiErg').replace('rowerg','RowErg')} for ${perStation()} teams at a time.</p>`}
 
-/* ============================== RENDER ============================== */
-const chip=i=>`<span class="chip wv${plan[i].wave+1} ${wave&&plan[i].wave+1!==wave?'dim':''}" title="${esc(teamName(i))}">${i+1}</span>`;
-function renderTime(){
-  const t=T, st=plan.map(x=>({x,p:phaseAt(x,t)})), on={}; ORDER.forEach(s=>on[s]=[]);
-  st.forEach(({x,p})=>p.type==='station'&&on[p.s].push(x.i));
-  const finished=[...plan].filter(x=>x.end<=t).sort((a,b)=>a.end-b.end).map(x=>x.i), seen={};
-  if(tab==='field'){
-    st.forEach(({x,p})=>{const pk=p.type+p.leg+'@'+(p.a||0).toFixed(2), pack=seen[pk]=(seen[pk]??-1)+1; let [px,py]=position(x,p,t,finished.indexOf(x.i),pack);
-      const k=Math.round(px/14)+','+Math.round(py/14); const n=seen[k]=(seen[k]||0)+1; if(n>1)px+=(n-1)*24*(px>850?-1:1);
-      const g=$('toks').querySelector(`[data-i="${x.i}"]`); g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)})`);
-      g.classList.toggle('dim',!!wave&&x.wave+1!==wave); g.classList.toggle('over',p.type==='station'&&p.unit>=cap(p.s));});
-    document.querySelectorAll('#map .zone').forEach(z=>{const s=z.dataset.s;z.classList.toggle('over',on[s].length>cap(s));z.classList.toggle('sel',s===sel);z.querySelector('.occn').textContent=`${on[s].length} of ${cap(s)}`});
-    const grp=(f)=>st.filter(f).map(o=>o.x.i), rows=[];
-    const line=(l,ids,none)=>rows.push(`<div class="r"><span>${l}</span><span class="chips">${ids.length?ids.map(chip).join(''):`<span class="mute">${none}</span>`}</span></div>`);
-    const wt=grp(o=>o.p.type==='wait'); if(wt.length)line(t<8?'At the brief':t<18?'Warming up':'Staged to start',wt,'');
-    line('Running',grp(o=>o.p.type==='run'),'Loop is clear');
-    line('In the Roxzone',grp(o=>o.p.type==='rox'),'Empty');
-    ORDER.forEach(s=>line(`${STATIONS[s].name}<br><span class="${on[s].length>cap(s)?'overtext':'mute'}">${on[s].length} of ${cap(s)}${on[s].length>cap(s)?', overbooked':''}</span>`,on[s],'Free'));
-    if(finished.length)line('Finished',finished,'');
-    const nx=plan.filter(x=>!wave||x.wave+1===wave).flatMap(x=>x.ph.filter(p=>p.type==='station'&&p.a>t).slice(0,1)).sort((a,b)=>a.a-b.a)[0];
-    const launch=[...new Set(plan.map(x=>x.start))].find(a=>a>t);
-    const nxt=launch!==undefined&&(!nx||launch<nx.a)?`Next: wave ${plan.find(x=>x.start===launch).wave+1} starts at ${mmss(launch)}`:nx?`Next: ${esc(teamName(nx.i))} reaches ${STATIONS[nx.s].name} at ${mmss(nx.a)}`:t<lastEnd(plan)?'Last teams are on their final station':'All teams are in';
-    $('board').innerHTML=`<h2>Where teams should be</h2><p class="mute num">${nxt}</p>${rows.join('')}`;
-  }
-  if(tab==='rotation'){const ph=$('ph'); if(ph)ph.style.left=`calc(104px + (100% - 104px) * ${Math.min(t,90)/90})`}
-  if(tab==='show'){const r=runOfShow();let k=-1;r.forEach((x,i)=>{if(x[0]<=t)k=i});[...$('show').querySelectorAll('tbody tr')].forEach((e,i)=>e.classList.toggle('now',i===k))}
-  $('scrub').value=Math.min(t,90); $('scrub').setAttribute('aria-valuetext',`${mmss(t)}, clock ${wall(t)}`);
-  $('clock').innerHTML=`${mmss(t)}<small>${wall(t)}${anchor!==null&&follow?', live':', planned'}</small>`;
+/* ===================== RACE CLOCK ===================== */
+function tick(){
+  const t=elapsed(),s=seg(t),started=!!race,on=race&&race.on,c=$('clock');
+  if(started&&on&&s.k==='done'){race={base:totalS(),on:false};put('race',race);horn(3);lastKey='done';release();return tick()}
+  const key=s.k+s.r+(s.p??'');
+  if(on&&lastKey&&key!==lastKey)horn(s.k==='work'&&s.p>0?1:s.k==='work'?2:3); lastKey=key;
+  c.className=started&&!on&&s.k!=='done'?'paused':s.k==='done'?'':s.k;
+  $('big').textContent=s.k==='done'?'Done':mss(Math.ceil(s.left-1e-6));
+  const nextR=s.r<4;
+  const w=s.k==='done'?'Write down your score and add it up.':s.k==='lap'?`Round ${s.r+1} of 5. Lap together, then your station.`:`Round ${s.r+1} of 5. Person ${s.p+1} is up.`;
+  if($('what').textContent!==w)$('what').textContent=w;
+  $('then').textContent=(started&&!on&&s.k!=='done'?'Paused. ':'')+(s.k==='done'?'Hand your card to the scorekeeper.':s.k==='lap'?'Work starts when this hits zero.':s.p<4?`Then swap to person ${s.p+2}.`:nextR?'Then stop, write your score and start the next lap.':'Then stop. That was the last station.');
+  $('go').textContent=!started?'Start race':on?'Pause':'Resume'; $('go').hidden=started&&s.k==='done';
+  $('end').hidden=!started; $('look').hidden=!!on||started&&s.k==='done';
+  $('looklab').textContent=(started?'Move the clock: minute ':'Look ahead: minute ')+mss(t); $('scrub').max=totalS(); $('scrub').value=t;
+  $('snd').textContent=actx&&actx.state==='running'?'Test sound':'Turn sound on';
+  placeTeams(s); [...$('rot').querySelectorAll('tbody tr')].forEach((e,i)=>e.classList.toggle('now',i===s.r&&s.k!=='done'));
 }
-function renderDetail(){
-  const s=STATIONS[sel],c=cap(sel); $('detail').className=s.machine?'':'floorz';
-  $('detail').innerHTML=`<h2 style="margin:0">${s.name}</h2><dl><dt>Gear</dt><dd>${s.gear(cfg)}</dd><dt>Team cap</dt><dd><b>${c} team${c===1?'':'s'}</b> at once</dd><dt>Target</dt><dd>${s.target} per team, ${s.share}</dd><dt>Traffic</dt><dd>${s.dir}</dd><dt>Standard</dt><dd>${s.std}</dd><dt>Scale it</dt><dd>${s.scale}</dd></dl>`;
+function sound(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();return actx.resume()}catch{return Promise.resolve()}}
+/* 1: swap (two short beeps). 2: start work (one medium). 3: stop (one long, low). */
+function horn(kind){
+  if(!actx||actx.state!=='running')return;
+  const b=(d,len,f)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+d;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.setValueAtTime(.5,t+len-.03);g.gain.linearRampToValueAtTime(0,t+len);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len)};
+  if(kind===1){b(0,.18,1150);b(.28,.18,1150)}else if(kind===2)b(0,.8,880);else b(0,2,440);
 }
-function issues(){
-  const out=[], end=eventEnd(plan);
-  ORDER.forEach(s=>{const x=conf.filter(y=>y.s===s);if(!x.length)return;const c=cap(s),pk=Math.max(...x.map(y=>y.peak)),w=x[0];
-    out.push(`<b>${STATIONS[s].name} is overbooked</b> ${x.length>1?`${x.length} times, first`:'once,'} from ${mmss(w.a)} to ${mmss(w.b)} (teams ${[...w.who].map(i=>i+1).join(', ')}). Peak is ${pk} teams for ${c} spot${c===1?'':'s'}.`)});
-  if(plan.length>WAVE_SIZE&&cfg.offset===0)out.push('<b>Everyone starts at once.</b> Set a wave offset above 0.');
-  if(end>90)out.push(`<b>The event runs ${end} minutes,</b> past the 90 minute limit. Shorten the run, the stations or the offset.`);
-  return out;
-}
-function renderRotation(){
-  const iss=issues(), end=eventEnd(plan);
-  $('alerts').innerHTML=iss.length?iss.map(x=>`<div class="alert"><p>${x}</p></div>`).join('')
-    :`<div class="alert good"><p><b>No station is overbooked on plan.</b> SkiErg peaks at ${peak('ski')} of ${cfg.ski} and RowErg at ${peak('row')} of ${cfg.row}. Last finish ${mmss(lastEnd(plan))}, event done by ${mmss(end)}.</p></div>`;
-  const pc=m=>(m/90*100).toFixed(3)+'%', h=[];
-  h.push(`<div class="gr"><div class="gl">Minute</div><div class="gt">${[10,20,30,40,50,60,70,80].map(m=>`<span class="tick" style="left:${pc(m)}">${m}</span>`).join('')}</div></div>`);
-  plan.forEach(x=>h.push(`<div class="gr ${wave&&x.wave+1!==wave?'dimrow':''}"><div class="gl"><i class="wv${x.wave+1}"></i>${x.i+1}${names[x.i]?' '+esc(teamName(x.i)).slice(0,18):''}</div><div class="gt ${wave&&x.wave+1!==wave?'dim':''}">${x.ph.filter(p=>p.a<90).map(p=>`<div class="blk ${p.type==='station'?(STATIONS[p.s].machine?'machine':''):p.type} ${p.type==='station'&&p.unit>=cap(p.s)?'over':''}" style="left:${pc(p.a)};width:${pc(Math.min(p.b,90)-p.a)}" title="${esc(teamName(x.i))}: ${p.type==='station'?STATIONS[p.s].name:p.type==='run'?'run lap':'Roxzone'} ${mmss(p.a)} to ${mmss(p.b)}">${p.type==='station'?STATIONS[p.s].short:''}</div>`).join('')}</div></div>`));
-  ORDER.forEach(s=>{const occ=occupancy(plan,s),c=cap(s),mx=Math.max(c,...occ.map(o=>o.who.length)),H=44,y=n=>48-n/mx*H*.86;
-    h.push(`<div class="gr occrow"><div class="gl">${STATIONS[s].short}<br>cap ${c}</div><div class="gt"><svg viewBox="0 0 900 52" preserveAspectRatio="none" role="img" aria-label="${STATIONS[s].name} peaks at ${peak(s)} teams, cap ${c}">${occ.filter(o=>o.a<90).map(o=>o.who.length?`<rect x="${o.a*10}" width="${(Math.min(o.b,90)-o.a)*10}" y="${y(o.who.length)}" height="${48-y(o.who.length)}" fill="${o.who.length>c?'var(--warn)':STATIONS[s].machine?'var(--machine)':'var(--floor)'}"/>`:'').join('')}<line x1="0" x2="900" y1="${y(c)}" y2="${y(c)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5"/></svg></div></div>`)});
-  h.push('<div class="ph" id="ph"></div>'); $('gantt').innerHTML=h.join('');
-  const r=stressR;
-  $('stress').innerHTML=`<p>Replaying this race 300 times with teams up to ${cfg.spread}% faster or slower than plan, at least one team had to wait for a station in <b>${r.pct}%</b> of races. ${r.pct?`In 95% of races the longest wait was ${mmss(r.p95)} or less.`:''} In 95% of races the last team finished by ${mmss(r.end)}.</p><p class="mute">No team can go past the cap: when machines are full, the next team waits in its Roxzone lane, writes down the wait and subtracts it from its time.</p>`;
-}
-const peak=s=>Math.max(0,...occupancy(plan,s).map(o=>o.who.length));
-function renderShow(){
-  $('show').innerHTML=showTable();
-  let n=0,all=0;
-  $('checks').innerHTML=CHECKLIST.map(([g,ts])=>`<fieldset><legend>${g}</legend>${ts.map(t=>{all++;if(checks[t])n++;return `<label class="task"><input type="checkbox" data-t="${esc(t)}" ${checks[t]?'checked':''}><span>${t}</span></label>`}).join('')}</fieldset>`).join('');
-  count();
-}
-function count(){const b=[...document.querySelectorAll('#checks input')],n=b.filter(x=>x.checked).length;$('prog').value=n/b.length;$('chkcount').textContent=`${n} of ${b.length} done`}
-const showTable=()=>`<thead><tr><th>Minute</th><th>Clock</th><th>What happens</th></tr></thead><tbody>${runOfShow().map(([m,a,b])=>`<tr><td class="num">${mmss(m)}</td><td class="num">${wall(m)}</td><td><b>${a}</b><br>${b}</td></tr>`).join('')}</tbody>`;
+async function hold(){try{wake=await navigator.wakeLock.request('screen')}catch{}}
+function release(){try{wake&&wake.release()}catch{}wake=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&race&&race.on)hold();lastKey='';tick()});
+$('go').onclick=()=>{sound();
+  if(!race){race={base:0,on:true,at:Date.now()};hold()}
+  else if(race.on){race={base:elapsed(),on:false};release()}
+  else{race={base:race.base,on:true,at:Date.now()};hold()}
+  put('race',race);lastKey='';tick()};
+$('snd').onclick=async()=>{await sound();horn(1);setTimeout(()=>horn(3),900);tick()};
+$('scrub').oninput=e=>{const v=+e.target.value;if(race){race.base=v;put('race',race)}else look=v;tick()};
+$('map').onclick=e=>{const z=e.target.closest('.z');if(z){sel=+z.dataset.s;drawDetail()}};
+$('map').onkeydown=e=>{const z=e.target.closest('.z');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=+z.dataset.s;drawDetail()}};
+function twoTap(id,label,fn){let armed=0;$(id).onclick=()=>{if(armed){clearTimeout(armed);armed=0;$(id).textContent=label;fn()}else{$(id).textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$(id).textContent=label},4000)}}}
+twoTap('end','End race',()=>{race=null;look=0;put('race',null);release();tick()});
 
-function cardHTML(i){
-  const t=plan[i];
-  return `<article class="card"><div class="hd"><div><h2>${esc(teamName(i))}</h2>Card ${i+1} of ${plan.length}. Rescue Squadron Mini-Hyrox</div><div style="text-align:right"><b>Wave ${t.wave+1} starts ${wall(t.start)}</b><br>Minute ${mmss(t.start)} of the event</div></div>
-  <table><thead><tr><th>#</th><th>Run first</th><th>Then this station</th><th>Team target</th><th>You go, I go</th><th>On plan at</th><th>Done</th><th>Wait</th></tr></thead><tbody>${t.ph.filter(p=>p.type==='station').map((p,j)=>`<tr><td>${j+1}</td><td>${cfg.laps} lap${cfg.laps>1?'s':''}</td><td><b>${STATIONS[p.s].name}</b></td><td>${STATIONS[p.s].target}</td><td>${STATIONS[p.s].share}</td><td>${wall(p.a)}</td><td style="text-align:center"><span class="box"></span></td><td style="min-width:46px"></td></tr>`).join('')}</tbody></table>
-  <h3>How we race</h3><ul>${RULES.map(x=>`<li>${x}</li>`).join('')}</ul>
-  <h3>No-rep self-check</h3><table><thead><tr><th>Station</th><th>What counts</th><th>Ask before you leave</th><th>Yes</th></tr></thead><tbody>${t.ph.filter(p=>p.type==='station').map(p=>`<tr><td><b>${STATIONS[p.s].name}</b></td><td>${STATIONS[p.s].std}</td><td>${STATIONS[p.s].self}</td><td style="text-align:center"><span class="box"></span></td></tr>`).join('')}</tbody></table>
-  <div class="times"><div>Finish clock</div><div>Minus start and waits</div><div>Plus 1 min per station limit</div><div>Final time</div></div>
-  <div class="sign"><span>Names of all five</span><span>Captain: these reps were honest</span></div></article>`;
+/* ===================== SCORES ===================== */
+function drawScores(){
+  $('scores').innerHTML=Array.from({length:cfg.teams},(_,i)=>`<div class="score"><span class="t ${i%10<5?'':'b'}">${i+1}</span><input type="text" maxlength="24" data-n="${i}" aria-label="Team ${i+1} name" placeholder="Team ${i+1}" value="${esc(names[i]||'')}"><input type="number" inputmode="numeric" min="0" data-p="${i}" aria-label="Team ${i+1} points" placeholder="Points" value="${pts[i]??''}"><span class="pl" id="pl${i}"></span></div>`).join('');
+  $('beat').value=beat; sumUp();
 }
-const standardsHTML=()=>`<article class="sheet"><h2>Station standards</h2><table><thead><tr><th>Station</th><th>Team target</th><th>Gear and cap</th><th>What counts</th><th>Traffic</th><th>Scale it</th></tr></thead><tbody>${ORDER.map(s=>{const x=STATIONS[s];return `<tr><td><b>${x.name}</b></td><td>${x.target}<br>${x.share}</td><td>${x.gear(cfg)}. Cap ${cap(s)} team${cap(s)===1?'':'s'}.</td><td>${x.std}</td><td>${x.dir}</td><td>${x.scale}</td></tr>`}).join('')}</tbody></table><h3>Rules at every station</h3><div class="card"><ul>${RULES.map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`;
-function renderCards(rebuildNames=true){
-  if(rebuildNames){$('names').innerHTML=plan.map(t=>`<label class="fld">Team ${t.i+1}, wave ${t.wave+1}<input type="text" maxlength="28" data-n="${t.i}" value="${esc(names[t.i]||'')}" placeholder="Team ${t.i+1}"></label>`).join('')}
-  card=Math.min(card,plan.length-1);
-  $('pick').innerHTML=plan.map(t=>`<option value="${t.i}" ${t.i===card?'selected':''}>${esc(teamName(t.i))}</option>`).join('');
-  $('preview').innerHTML=cardHTML(card); $('printall').textContent=`Print all ${plan.length} team cards`;
+function sumUp(){
+  const v=Array.from({length:cfg.teams},(_,i)=>pts[i]??null),in_=v.filter(x=>x!==null),sum=in_.reduce((a,b)=>a+b,0),ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+  v.forEach((x,i)=>$('pl'+i).textContent=x===null?'':ord(1+in_.filter(y=>y>x).length));
+  $('sum').textContent=sum.toLocaleString('en-US');
+  const miss=cfg.teams-in_.length;
+  $('verdict').textContent=!in_.length?'':miss?`${miss} team${miss>1?'s':''} still to come.`:!beat?'This is the score to beat next quarter.':sum>beat?`New record, by ${(sum-beat).toLocaleString('en-US')}.`:sum===+beat?'Tied the record.':`${(beat-sum).toLocaleString('en-US')} short of the record.`;
 }
-function fillPrint(m){
-  $('print').innerHTML=m==='one'?cardHTML(card):m==='standards'?standardsHTML():m==='show'?`<article class="sheet"><h2>Mini-Hyrox run of show</h2><table>${showTable()}</table></article>`:plan.map(t=>cardHTML(t.i)).join('');
-}
+$('scores').oninput=e=>{const d=e.target.dataset;if(d.n!==undefined){names[d.n]=e.target.value;put('names',names)}else{const x=parseInt(e.target.value,10);if(x>=0)pts[d.p]=x;else delete pts[d.p];put('pts',pts);sumUp()}};
+$('beat').oninput=e=>{beat=Math.max(0,parseInt(e.target.value,10))||'';put('beat',beat);sumUp()};
+twoTap('clearscore','Clear all scores',()=>{pts={};put('pts',pts);drawScores()});
 
-/* What-if controls: [key, label, min, max, step, format] */
-const CTRL=[['teams','Teams',2,15,1,v=>v],['offset','Wave offset',0,15,.5,v=>mmss(v)],['ski','SkiErgs',1,4,1,v=>v],['row','RowErgs',1,5,1,v=>v],['bags','Sandbags',1,8,1,v=>v],['kb','Kettlebell pairs',1,8,1,v=>v],['balls','Wall balls',2,20,1,v=>v],['pace','Team pace',-20,40,5,v=>v?`${Math.abs(v)}% ${v>0?'slower':'faster'}`:'On plan'],['spread','Pace spread',0,30,5,v=>`±${v}%`]];
-const CTRL2=[['laps','Laps per run',1,3,1],['loop','Loop length (m)',100,1500,10],['runpace','Run pace (min per km)',4,10,.25],['rox','Roxzone transition (min)',.25,3,.25],...ORDER.map(s=>[s+'_m',`${STATIONS[s].name} (min per team)`,2,12,.25])];
-function renderBars(){
-  $('bar').innerHTML=CTRL.map(([k,l,a,b,s,f])=>`<label><span class="lab"><span>${l}</span><b id="o-${k}">${f(cfg[k])}</b></span><input type="range" data-c="${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"></label>`).join('')+
-  `<label>Station order<select data-c="order"><option value="rotate">Rotating starts</option><option value="same">Everyone starts on Ski</option></select></label>`;
-  $('bar').querySelector('select').value=cfg.order;
-  $('bar2').innerHTML=`<label>Brief starts at<input type="time" data-c="start" value="${cfg.start}"></label>`+CTRL2.map(([k,l,a,b,s])=>`<label>${l}<input type="number" inputmode="decimal" data-c="${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"></label>`).join('');
+/* ===================== SETUP ===================== */
+function plan(){const r=BRIEF_MIN+WARM_MIN,e=r+totalS()/60;return[[0,'Brief','Explain it, show each move, hand out cards.'],[BRIEF_MIN,'Warm-up','Easy lap, then a few reps of each move.'],[r,'Race','Five rounds. Everyone starts together.'],[e,'Add up scores','Water, walk a lap, hand in cards.'],[e+7,'Results','Top three teams and the squadron score.'],[e+10,'Done','Pack up. Ergs go back inside.']]}
+function drawSetup(){
+  $('show').innerHTML=plan().map(([m,a,b])=>`<tr><td class="num">${wall(m)}</td><td><b>${a}</b><br><span class="mute">${b}</span></td></tr>`).join('');
+  const n=perStation(),bad=STATIONS.filter(s=>cap(s)<n),end=Math.ceil(plan()[5][0]);
+  $('alerts').innerHTML=bad.map(s=>`<div class="alert"><b>Not enough ${s.unit}.</b> ${n} teams share each station and you have ${cap(s)}. ${cap(s)*5>=5?`Use ${cap(s)*5} teams or fewer, with more people on each.`:''}</div>`).join('')+(end>90?`<div class="alert"><b>This runs ${end} minutes.</b> Shorten the lap or the turns to get under 90.</div>`:'')||`<div class="alert good"><b>This plan works.</b> ${n} team${n>1?'s':''} at each station at most, enough gear for all of them, and done in ${end} minutes.</div>`;
+  $('rot').innerHTML=`<thead><tr><th>Round</th>${STATIONS.map((s,i)=>`<th>${i+1}. ${s.short}</th>`).join('')}</tr></thead><tbody>${[0,1,2,3,4].map(r=>`<tr><th>${r+1}</th>${STATIONS.map((_,s)=>`<td class="num">${teamsAt(s,r).map(i=>i+1).join(', ')||'Free'}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
-function renderWaves(){
-  const n=plan[plan.length-1].wave+1; if(wave>n)wave=0;
-  $('waves').innerHTML=Array.from({length:n+1},(_,w)=>`<button type="button" data-w="${w}" aria-pressed="${w===wave}">${w?`Wave ${w}`:'All waves'}</button>`).join('');
-}
-function recalc(){
-  plan=build(cfg); conf=conflicts(plan,cfg); stressR=stress(cfg);
-  const n=issues().length; $('status').className='status'+(n?' bad':''); $('status').textContent=n?(conf.length?'A station is overbooked':'The plan needs a fix'):`SkiErg and RowErg within caps`;
-  renderWaves(); drawMap(); renderDetail(); renderRotation(); renderShow(); renderCards(); renderTime(); mapState();
-}
-function mapState(){
-  $('map').setAttribute('class',Object.keys(ov).filter(k=>ov[k]).join(' '));
-  document.querySelectorAll('[data-ov]').forEach(b=>b.setAttribute('aria-pressed',!!ov[b.dataset.ov]));
-  $('mapkey').textContent='Not to scale. Numbered dots are teams, colored by wave.'+(ov.occ?' Blue zones are machines, tan zones are not. Counts show teams on station out of the cap.':'');
-}
-function show(t){
-  tab=t; for(const k of ['field','rotation','show','cards']){$('v-'+k).hidden=k!==t;const b=$('tab-'+k);b.setAttribute('aria-selected',k===t);b.tabIndex=k===t?0:-1}
-  $('dock').hidden=t==='cards'; $('dock').style.display=t==='cards'?'none':''; document.body.classList.toggle('nodock',t==='cards'); renderTime();
-}
+const fmt=(k,v)=>k==='lap'||k==='turn'?mss(v*60):v;
+function drawBar(){$('bar').innerHTML=`<label>Brief starts at<input type="time" data-c="start" value="${cfg.start}"></label>`+CTRL.map(([k,l,a,b,s])=>`<label><span>${l}<b id="o-${k}">${fmt(k,cfg[k])}</b></span><input type="range" data-c="${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"></label>`).join('')}
+$('bar').oninput=e=>{const k=e.target.dataset.c,v=k==='start'?e.target.value:+e.target.value;if(!v)return;cfg[k]=v;put('cfg',cfg);if(k!=='start')$('o-'+k).textContent=fmt(k,v);refresh()};
+$('reset').onclick=()=>{cfg={...DEFAULTS,start:cfg.start};put('cfg',cfg);drawBar();refresh()};
+function drawChecks(){$('checks').innerHTML=CHECKLIST.map(([g,t])=>`<fieldset><legend>${g}</legend>${t.map(x=>`<label class="task"><input type="checkbox" data-t="${esc(x)}" ${checks[x]?'checked':''}><span>${x}</span></label>`).join('')}</fieldset>`).join('');cnt()}
+const cnt=()=>{const b=[...document.querySelectorAll('#checks input')];$('cnt').textContent=`${b.filter(x=>x.checked).length} of ${b.length} done`};
+$('checks').onchange=e=>{checks[e.target.dataset.t]=e.target.checked;put('checks',checks);cnt()};
+twoTap('clearchk','Clear all ticks',()=>{checks={};put('checks',checks);drawChecks()});
 
-/* ============================== EVENTS ============================== */
-document.querySelectorAll('[role=tab]').forEach((b,i,all)=>{b.onclick=()=>{show(b.id.slice(4));scrollTo(0,0)};b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=all[(i+d+4)%4];n.click();n.focus()}}});
-$('status').onclick=()=>show('rotation');
-document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{ov[b.dataset.ov]=!ov[b.dataset.ov];store.set('ov',ov);mapState()});
-const pick=e=>{const z=e.target.closest('.zone');if(!z)return;sel=z.dataset.s;renderDetail();renderTime();if(innerWidth<=940)$('detail').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('map').onclick=pick; $('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
-$('waves').onclick=e=>{const b=e.target.closest('button');if(!b)return;wave=+b.dataset.w;renderWaves();renderRotation();renderTime();$('waves').children[wave].focus()};
-function change(e){
-  const k=e.target.dataset.c; if(!k)return; let v=e.target.value;
-  if(k!=='order'&&k!=='start'){v=parseFloat(v);if(!isFinite(v))return;const lo=+e.target.min,hi=+e.target.max;if(e.target.type==='number'&&(v<lo||v>hi)){if(e.type==='input')return;v=Math.min(hi,Math.max(lo,v));e.target.value=v}if(k==='laps')v=Math.round(v)}
-  if(k==='start'&&!v)return;
-  cfg[k]=v; store.set('cfg',cfg); const c=CTRL.find(x=>x[0]===k); if(c)$('o-'+k).textContent=c[5](v); $('bestmsg').textContent=''; recalc();
-}
-for(const b of ['bar','bar2']){$(b).addEventListener('input',change);$(b).addEventListener('change',change)}
-$('best').onclick=()=>{
-  let best=null; for(let o=1;o<=15;o+=.5){const c={...cfg,offset:o},p=build(c);if(conflicts(p,c).length||eventEnd(p)>90)continue;const s=stress(c,150).pct+o*.5;if(!best||s<best.s)best={o,s}}
-  if(best){cfg.offset=best.o;store.set('cfg',cfg);renderBars();recalc();$('bestmsg').textContent=`Offset set to ${mmss(best.o)}.`}
-  else $('bestmsg').textContent=cfg.order==='same'?'No offset works while everyone starts on Ski. Switch the station order back.':'No offset works within 90 minutes. Add gear, cut teams or shorten stations.';
-};
-$('reset').onclick=()=>{cfg={...DEFAULTS,start:cfg.start};store.set('cfg',cfg);renderBars();recalc();$('bestmsg').textContent='Defaults restored.'};
-$('checks').onchange=e=>{checks[e.target.dataset.t]=e.target.checked;store.set('checks',checks);count()};
-let arm=0; $('clearchk').onclick=e=>{if(Date.now()-arm<4000){checks={};store.set('checks',checks);renderShow();renderTime();e.target.textContent='Clear all ticks';arm=0}else{arm=Date.now();e.target.textContent='Tap again to clear';setTimeout(()=>{$('clearchk').textContent='Clear all ticks'},4000)}};
-$('names').oninput=e=>{names[e.target.dataset.n]=e.target.value;store.set('names',names);card=+e.target.dataset.n;renderCards(false);renderRotation()};
-$('pick').onchange=e=>{card=+e.target.value;renderCards(false)};
+/* ===================== PRINT ===================== */
+const PR={
+ cards:()=>Array.from({length:cfg.teams},(_,i)=>`<article class="card"><div class="hd"><h2>${esc(tn(i))}</h2><b>Start at station ${at(i,0)+1}: ${STATIONS[at(i,0)].name}</b></div>
+ <p>Run a lap together, then work your station until the long horn. Swap people every ${mins(cfg.turn)}, on the beep.</p>
+ <table><thead><tr><th>Round</th><th>Station</th><th>What to count</th><th>Your count</th><th>Points</th></tr></thead><tbody>${[0,1,2,3,4].map(r=>{const s=STATIONS[at(i,r)];return `<tr><td>${r+1}</td><td><b>${at(i,r)+1}. ${s.name}</b></td><td>${s.count}</td><td class="in"></td><td class="in">${s.card} =</td></tr>`}).join('')}</tbody></table>
+ <div class="tot">Team total<i></i></div><h3>Five rules</h3><ol>${rules().map(x=>`<li>${x}</li>`).join('')}</ol><div class="names">Names</div></article>`).join(''),
+ signs:()=>STATIONS.map((s,i)=>`<article class="sign"><div class="hd"><h2>${s.name}</h2><b>${i+1}</b></div><h3>How to do it</h3><ol>${s.steps.map(x=>`<li>${x}</li>`).join('')}</ol><h3>What to count</h3><p>${s.count}. <b>${s.pts}.</b> ${s.how}</p><h3>Make it easier</h3><p>${s.easy}</p><h3>Next station</h3><p>${i<4?`${i+2}. ${STATIONS[i+1].name}, one to the right`:`1. ${STATIONS[0].name}, back at the start`}</p></article>`).join(''),
+ brief:()=>`<article class="brief"><div class="hd"><h2>10-minute brief</h2></div><table>${brief().map(([a,b])=>`<tr><td style="white-space:nowrap"><b>Min ${a}</b></td><td>${b}</td></tr>`).join('')}</table><h3>The stations</h3><table>${STATIONS.map((s,i)=>`<tr><td><b>${i+1}. ${s.name}</b></td><td>${s.steps.join(' ')}<br><b>${s.pts}.</b></td></tr>`).join('')}</table><h3>Five rules</h3><ol>${rules().map(x=>`<li>${x}</li>`).join('')}</ol></article>`};
 let printing=null;
-document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{printing=b.dataset.print;fillPrint(printing);window.print()});
-addEventListener('beforeprint',()=>{if(!printing)fillPrint(tab==='show'?'show':tab==='cards'?'cards':'standards')});
-addEventListener('afterprint',()=>{printing=null});
+document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{printing=b.dataset.print;$('print').innerHTML=PR[printing]();window.print()});
+addEventListener('beforeprint',()=>{if(!printing)$('print').innerHTML=PR[tab==='how'?'brief':'cards']()});addEventListener('afterprint',()=>{printing=null});
 
-function liveUI(){$('live').textContent=anchor===null?'Go live from here':'Back to live';$('live').hidden=anchor!==null&&follow;$('endlive').hidden=anchor===null;$('play').hidden=anchor!==null&&follow;$('play').textContent=playing?'Pause':'Play'}
-function stopPlay(){clearInterval(playing);playing=null}
-$('scrub').oninput=e=>{T=+e.target.value;follow=false;stopPlay();liveUI();renderTime()};
-$('play').onclick=()=>{if(playing)stopPlay();else{if(T>=90)T=0;playing=setInterval(()=>{T=Math.min(90,T+.1);if(T>=90)stopPlay();liveUI();renderTime()},100)}liveUI()};
-$('live').onclick=()=>{stopPlay();if(anchor===null){anchor=Date.now()-T*60000;store.set('anchor',anchor)}follow=true;tick();liveUI()};
-$('endlive').onclick=()=>{anchor=null;follow=false;store.set('anchor',null);liveUI();renderTime()};
-function tick(){if(anchor!==null&&follow){T=Math.max(0,(Date.now()-anchor)/60000);renderTime()}}
-setInterval(tick,1000);
-
-renderBars(); recalc(); show('field'); liveUI(); tick();
+/* ===================== START ===================== */
+function show(t){tab=t;for(const k of['how','race','score','setup']){$('v-'+k).hidden=k!==t;$('tab-'+k).setAttribute('aria-selected',k===t);$('tab-'+k).tabIndex=k===t?0:-1}tick()}
+document.querySelectorAll('[role=tab]').forEach((b,i,a)=>{b.onclick=()=>{show(b.id.slice(4));scrollTo(0,0)};b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=a[(i+d+4)%4];n.click();n.focus()}}});
+function refresh(){look=Math.min(look,totalS());drawHow();drawMap();drawDetail();drawSetup();drawScores();tick()}
+drawBar();drawChecks();refresh();show(race?'race':'how');if(race&&race.on)hold();setInterval(()=>{if(race&&race.on)tick()},200);
 </script>
 </body>
 </html>

@@ -1,7 +1,10 @@
-# Mini-Hyrox PT day planner
+# Squadron Mini-Hyrox
 
-One self-contained page (`index.html`) to plan, stage and run the quarterly Mini-Hyrox: field map, wave rotation, run of show and printable team cards. Open it in any browser; there is nothing to install.
+One self-contained page (`index.html`) to explain, run and score the quarterly Mini-Hyrox. Run a lap together, work a station, do it five times. Open it in any browser; there is nothing to install.
 
-- **Gear, team count and timing:** change them on the page under Rotation.
-- **Station targets, standards and checklist:** edit `STATIONS` and `CHECKLIST` near the top of the script in `index.html`.
-- **Saved data:** checkmarks, team names and settings stay in the browser you use.
+- **How it works:** the moves and rules, written for people who have never done one.
+- **Race day:** one clock for everyone, with sounds for swap and stop, and a field map.
+- **Scores:** team totals, places and the squadron score.
+- **Setup:** print cards and signs, adjust teams and gear, tick off setup.
+
+Scores, names and settings stay in the browser you use.
